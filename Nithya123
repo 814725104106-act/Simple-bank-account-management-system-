@@ -1,0 +1,161 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+class BankAccount {
+private:
+    int accountNumber;
+    string name;
+    double balance;
+
+public:
+    void createAccount() {
+        cout << "Enter Account Number: ";
+        cin >> accountNumber;
+        cout << "Enter Account Holder Name: ";
+        cin >> name;
+        cout << "Enter Initial Balance: ";
+        cin >> balance;
+
+        ofstream file("bank.txt", ios::app);
+        file << accountNumber << " " << name << " " << balance << endl;
+        file.close();
+
+        cout << "Account Created Successfully!\n";
+    }
+
+    void displayAccount(int accNo) {
+        ifstream file("bank.txt");
+        int acc;
+        string n;
+        double bal;
+        bool found = false;
+
+        while (file >> acc >> n >> bal) {
+            if (acc == accNo) {
+                cout << "\nAccount Number: " << acc;
+                cout << "\nName: " << n;
+                cout << "\nBalance: " << bal << endl;
+                found = true;
+                break;
+            }
+        }
+        file.close();
+
+        if (!found)
+            cout << "Account Not Found!\n";
+    }
+
+    void depositMoney(int accNo) {
+        ifstream file("bank.txt");
+        ofstream temp("temp.txt");
+
+        int acc;
+        string n;
+        double bal;
+        double amount;
+        bool found = false;
+
+        cout << "Enter Amount to Deposit: ";
+        cin >> amount;
+
+        while (file >> acc >> n >> bal) {
+            if (acc == accNo) {
+                bal += amount;
+                found = true;
+                cout << "Amount Deposited Successfully!\n";
+            }
+            temp << acc << " " << n << " " << bal << endl;
+        }
+
+        file.close();
+        temp.close();
+
+        remove("bank.txt");
+        rename("temp.txt", "bank.txt");
+
+        if (!found)
+            cout << "Account Not Found!\n";
+    }
+
+    void withdrawMoney(int accNo) {
+        ifstream file("bank.txt");
+        ofstream temp("temp.txt");
+
+        int acc;
+        string n;
+        double bal;
+        double amount;
+        bool found = false;
+
+        cout << "Enter Amount to Withdraw: ";
+        cin >> amount;
+
+        while (file >> acc >> n >> bal) {
+            if (acc == accNo) {
+                if (bal >= amount) {
+                    bal -= amount;
+                    cout << "Amount Withdrawn Successfully!\n";
+                } else {
+                    cout << "Insufficient Balance!\n";
+                }
+                found = true;
+            }
+            temp << acc << " " << n << " " << bal << endl;
+        }
+
+        file.close();
+        temp.close();
+
+        remove("bank.txt");
+        rename("temp.txt", "bank.txt");
+
+        if (!found)
+            cout << "Account Not Found!\n";
+    }
+};
+
+int main() {
+    BankAccount account;
+    int choice, accNo;
+
+    do {
+        cout << "\n====== BANK MANAGEMENT SYSTEM ======\n";
+        cout << "1. Create Account\n";
+        cout << "2. Check Balance\n";
+        cout << "3. Deposit Money\n";
+        cout << "4. Withdraw Money\n";
+        cout << "5. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                account.createAccount();
+                break;
+            case 2:
+                cout << "Enter Account Number: ";
+                cin >> accNo;
+                account.displayAccount(accNo);
+                break;
+            case 3:
+                cout << "Enter Account Number: ";
+                cin >> accNo;
+                account.depositMoney(accNo);
+                break;
+            case 4:
+                cout << "Enter Account Number: ";
+                cin >> accNo;
+                account.withdrawMoney(accNo);
+                break;
+            case 5:
+                cout << "Thank You!\n";
+                break;
+            default:
+                cout << "Invalid Choice!\n";
+        }
+
+    } while (choice != 5);
+
+    return 0;
+}
