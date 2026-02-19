@@ -1,161 +1,138 @@
 #include <iostream>
-#include <fstream>
 using namespace std;
 
-class BankAccount {
-private:
+// Base Class (Encapsulation)
+class Account {
+protected:
     int accountNumber;
-    string name;
+    string holderName;
     double balance;
 
 public:
-    void createAccount() {
-        cout << "Enter Account Number: ";
-        cin >> accountNumber;
-        cout << "Enter Account Holder Name: ";
-        cin >> name;
-        cout << "Enter Initial Balance: ";
-        cin >> balance;
-
-        ofstream file("bank.txt", ios::app);
-        file << accountNumber << " " << name << " " << balance << endl;
-        file.close();
-
-        cout << "Account Created Successfully!\n";
+    // Constructor
+    Account(int accNo, string name, double bal) {
+        accountNumber = accNo;
+        holderName = name;
+        balance = bal;
     }
 
-    void displayAccount(int accNo) {
-        ifstream file("bank.txt");
-        int acc;
-        string n;
-        double bal;
-        bool found = false;
-
-        while (file >> acc >> n >> bal) {
-            if (acc == accNo) {
-                cout << "\nAccount Number: " << acc;
-                cout << "\nName: " << n;
-                cout << "\nBalance: " << bal << endl;
-                found = true;
-                break;
-            }
-        }
-        file.close();
-
-        if (!found)
-            cout << "Account Not Found!\n";
+    // Member function - Deposit
+    void deposit(double amount) {
+        balance += amount;
+        cout << "Amount Deposited Successfully!\n";
     }
 
-    void depositMoney(int accNo) {
-        ifstream file("bank.txt");
-        ofstream temp("temp.txt");
-
-        int acc;
-        string n;
-        double bal;
-        double amount;
-        bool found = false;
-
-        cout << "Enter Amount to Deposit: ";
-        cin >> amount;
-
-        while (file >> acc >> n >> bal) {
-            if (acc == accNo) {
-                bal += amount;
-                found = true;
-                cout << "Amount Deposited Successfully!\n";
-            }
-            temp << acc << " " << n << " " << bal << endl;
-        }
-
-        file.close();
-        temp.close();
-
-        remove("bank.txt");
-        rename("temp.txt", "bank.txt");
-
-        if (!found)
-            cout << "Account Not Found!\n";
+    // Member function - Display
+    void display() {
+        cout << "\nAccount Number: " << accountNumber << endl;
+        cout << "Holder Name: " << holderName << endl;
+        cout << "Balance: " << balance << endl;
     }
 
-    void withdrawMoney(int accNo) {
-        ifstream file("bank.txt");
-        ofstream temp("temp.txt");
+    // Getter (Encapsulation)
+    int getAccountNumber() {
+        return accountNumber;
+    }
 
-        int acc;
-        string n;
-        double bal;
-        double amount;
-        bool found = false;
+    double getBalance() {
+        return balance;
+    }
+};
 
-        cout << "Enter Amount to Withdraw: ";
-        cin >> amount;
+// Derived Class (Inheritance)
+class SavingsAccount : public Account {
+private:
+    double interestRate;
 
-        while (file >> acc >> n >> bal) {
-            if (acc == accNo) {
-                if (bal >= amount) {
-                    bal -= amount;
-                    cout << "Amount Withdrawn Successfully!\n";
-                } else {
-                    cout << "Insufficient Balance!\n";
-                }
-                found = true;
-            }
-            temp << acc << " " << n << " " << bal << endl;
+public:
+    // Constructor using base class constructor
+    SavingsAccount(int accNo, string name, double bal, double rate)
+        : Account(accNo, name, bal) {
+        interestRate = rate;
+    }
+
+    // Withdraw function
+    void withdraw(double amount) {
+        if (amount <= balance) {
+            balance -= amount;
+            cout << "Amount Withdrawn Successfully!\n";
+        } else {
+            cout << "Insufficient Balance!\n";
         }
+    }
 
-        file.close();
-        temp.close();
-
-        remove("bank.txt");
-        rename("temp.txt", "bank.txt");
-
-        if (!found)
-            cout << "Account Not Found!\n";
+    // Add Interest
+    void addInterest() {
+        double interest = balance * interestRate / 100;
+        balance += interest;
+        cout << "Interest Added Successfully!\n";
     }
 };
 
 int main() {
-    BankAccount account;
-    int choice, accNo;
+
+    int accNo;
+    string name;
+    double balance, rate;
+
+    cout << "Enter Account Number: ";
+    cin >> accNo;
+
+    cout << "Enter Account Holder Name: ";
+    cin >> name;
+
+    cout << "Enter Initial Balance: ";
+    cin >> balance;
+
+    cout << "Enter Interest Rate (%): ";
+    cin >> rate;
+
+    // Object Creation
+    SavingsAccount obj(accNo, name, balance, rate);
+
+    int choice;
+    double amount;
 
     do {
-        cout << "\n====== BANK MANAGEMENT SYSTEM ======\n";
-        cout << "1. Create Account\n";
-        cout << "2. Check Balance\n";
-        cout << "3. Deposit Money\n";
-        cout << "4. Withdraw Money\n";
+        cout << "\n===== BANK MENU =====\n";
+        cout << "1. Deposit\n";
+        cout << "2. Withdraw\n";
+        cout << "3. Add Interest\n";
+        cout << "4. Display Account\n";
         cout << "5. Exit\n";
-        cout << "Enter your choice: ";
+        cout << "Enter choice: ";
         cin >> choice;
 
         switch (choice) {
-            case 1:
-                account.createAccount();
-                break;
-            case 2:
-                cout << "Enter Account Number: ";
-                cin >> accNo;
-                account.displayAccount(accNo);
-                break;
-            case 3:
-                cout << "Enter Account Number: ";
-                cin >> accNo;
-                account.depositMoney(accNo);
-                break;
-            case 4:
-                cout << "Enter Account Number: ";
-                cin >> accNo;
-                account.withdrawMoney(accNo);
-                break;
-            case 5:
-                cout << "Thank You!\n";
-                break;
-            default:
-                cout << "Invalid Choice!\n";
+        case 1:
+            cout << "Enter Amount: ";
+            cin >> amount;
+            obj.deposit(amount);
+            break;
+
+        case 2:
+            cout << "Enter Amount: ";
+            cin >> amount;
+            obj.withdraw(amount);
+            break;
+
+        case 3:
+            obj.addInterest();
+            break;
+
+        case 4:
+            obj.display();
+            break;
+
+        case 5:
+            cout << "Thank You!\n";
+            break;
+
+        default:
+            cout << "Invalid Choice!\n";
         }
 
     } while (choice != 5);
 
     return 0;
-}
+}   
